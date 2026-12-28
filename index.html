@@ -302,24 +302,25 @@ async function layarAdmin(tgl) {
   const st = t => t.absen ? t.absen.status : 'Belum', n = s => adm.tpq.filter(t => st(t) === s).length;
   const wil = [...new Set(adm.tpq.map(t => t.wilayah).filter(Boolean))].sort();
   $('#isi').innerHTML = `<h1>${e(hariPanjang(adm.tanggal))}</h1>
-  <div class="angka">${[['Masuk','Masuk'],['Libur','Libur'],['Belum','Belum absen']].map(([k, l]) => `<button data-s="${k}" aria-pressed="${saring === k}"><b>${n(k)}</b><span class="redup">${l}</span></button>`).join('')}</div>
-  <div class="saring"><label>Tanggal<input type="date" id="tgl" value="${adm.tanggal}" max="${adm.hariIni}"></label><label>Wilayah<select id="wil"><option value="">Semua wilayah</option>${wil.map(w => `<option>${e(w)}</option>`).join('')}</select></label><label>Cari TPQ<input type="search" id="q"></label></div>
-  <div class="baris"><span class="redup" id="jml"></span><button class="btn kecil" id="salin">Salin daftar yang belum absen</button></div><textarea id="salinan" rows="6" readonly hidden aria-label="Daftar yang belum absen"></textarea><div class="kartu" style="padding:0" id="daftar"></div>`;
+  <div class="angka">${[['Masuk','Sudah presensi'],['Belum','Belum presensi'],['Libur','Libur']].map(([k, l]) => `<button data-s="${k}" aria-pressed="${saring === k}"><b>${n(k)}</b><span class="redup">${l}</span></button>`).join('')}</div>
+  <div class="saring"><label>Tanggal<input type="date" id="tgl" value="${adm.tanggal}" max="${adm.hariIni}"></label><label>Status presensi<select id="sts"><option value="">Semua</option><option value="Masuk">Sudah presensi</option><option value="Belum">Belum presensi</option><option value="Libur">Libur</option></select></label><label>Wilayah<select id="wil"><option value="">Semua wilayah</option>${wil.map(w => `<option>${e(w)}</option>`).join('')}</select></label><label>Cari TPQ<input type="search" id="q"></label></div>
+  <div class="baris"><span class="redup" id="jml"></span><button class="btn kecil" id="salin">Salin daftar yang belum presensi</button></div><textarea id="salinan" rows="6" readonly hidden aria-label="Daftar yang belum presensi"></textarea><div class="kartu" style="padding:0" id="daftar"></div>`;
   const isi = () => {
     const q = $('#q').value.toLowerCase(), w = $('#wil').value;
     const h = adm.tpq.filter(t => (!saring || st(t) === saring) && (!w || t.wilayah === w) && (t.nama + ' ' + t.alamat).toLowerCase().includes(q));
     $('#jml').textContent = `${h.length} dari ${adm.tpq.length} TPQ`;
-    $('#daftar').innerHTML = h.map(t => { const a = t.absen; return `<div class="tpq"><div><b>${e(t.nama)}</b><p class="redup">${e(t.alamat)}</p></div><span class="cap ${st(t)}">${st(t) === 'Belum' ? 'Belum absen' : st(t)}</span>
+    $('#daftar').innerHTML = h.map(t => { const a = t.absen; return `<div class="tpq"><div><b>${e(t.nama)}</b><p class="redup">${e(t.alamat)}</p></div><span class="cap ${st(t)}">${{Masuk:'Sudah presensi', Belum:'Belum presensi', Libur:'Libur'}[st(t)]}</span>
       ${a ? `<div class="aksi" style="display:block"><p>${e(teksHadir(a))}</p>${a.catatan ? `<p>Catatan: ${e(a.catatan)}</p>` : ''}</div><div class="aksi"><span class="redup">${e(a.jam)}</span>${a.adaFoto ? `<button class="btn kecil" data-foto="${e(a.id)}">Lihat foto</button>` : ''}${a.peta ? `<a class="btn kecil" style="text-decoration:none" target="_blank" rel="noopener" href="${e(a.peta)}">Peta (±${a.akurasi} m)</a>` : a.status === 'Masuk' ? '<span class="cap Libur">Tanpa lokasi</span>' : ''}</div>` : ''}</div>`; }).join('') || '<p class="redup" style="padding:16px">Tidak ada TPQ untuk pilihan ini.</p>';
   };
-  isi();
-  $('#q').oninput = isi; $('#wil').onchange = isi;
+  const pilihStatus = s => { saring = s; $('#sts').value = s; document.querySelectorAll('.angka button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === s)); isi(); };
+  pilihStatus(saring);
+  $('#q').oninput = isi; $('#wil').onchange = isi; $('#sts').onchange = () => pilihStatus($('#sts').value);
   $('#tgl').onchange = () => { if ($('#tgl').value) layarAdmin($('#tgl').value); };
-  $('.angka').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; saring = saring === b.dataset.s ? '' : b.dataset.s; document.querySelectorAll('.angka button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === saring)); isi(); };
+  $('.angka').onclick = ev => { const b = ev.target.closest('button'); if (b) pilihStatus(saring === b.dataset.s ? '' : b.dataset.s); };
   $('#salin').onclick = async () => {
     const w = $('#wil').value, d = adm.tpq.filter(t => !t.absen && (!w || t.wilayah === w));
     const teks = d.length ? `Assalamu'alaikum. TPQ yang belum absen ${hariPanjang(adm.tanggal)}:\n` + d.map((t, i) => `${i + 1}. ${t.nama} (${t.alamat})`).join('\n') : 'Semua TPQ sudah absen.';
-    try { await navigator.clipboard.writeText(teks); $('#salin').textContent = 'Tersalin'; setTimeout(() => { if ($('#salin')) $('#salin').textContent = 'Salin daftar yang belum absen'; }, 2000); }
+    try { await navigator.clipboard.writeText(teks); $('#salin').textContent = 'Tersalin'; setTimeout(() => { if ($('#salin')) $('#salin').textContent = 'Salin daftar yang belum presensi'; }, 2000); }
     catch (_) { const s = $('#salinan'); s.hidden = false; s.value = teks; s.focus(); s.select(); }
   };
   $('#daftar').onclick = async ev => {
