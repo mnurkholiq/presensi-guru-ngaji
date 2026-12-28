@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Absensi Guru Ngaji</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--hijau:#0b5d4b;--hijau-tua:#07392f;--muda:#e3f1ec;--dasar:#f5f8f6;--kartu:#fff;--teks:#14231e;--redup:#54665f;--garis:#cfdcd6;
+--izin:#8a5a00;--izin-m:#fdf0d3;--sakit:#1f5a93;--sakit-m:#e2eefa;--alpa:#a92c22;--alpa-m:#fbe6e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--dasar);color:var(--teks);font:400 16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+h1,h2,p{margin:0}h1{font-size:24px;line-height:1.25;font-weight:800;text-wrap:balance}h2{font-size:17px;font-weight:700}
+.redup{color:var(--redup);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e0a21b;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:var(--hijau-tua);color:#fff}
+header>div{max-width:560px;margin:auto;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.admin header>div,.admin main{max-width:1000px}
+header b{display:block;font-weight:700}header small{color:#bcd6cd;font-size:13px}
+header button{background:none;border:1px solid #5d8b7d;color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;min-height:40px}
+main{max-width:560px;margin:auto;padding:20px 16px 48px;display:grid;gap:18px}
+main>*{min-width:0}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:16px}
+.tumpuk{display:grid;gap:12px}
+label{font-weight:600;font-size:15px;display:grid;gap:6px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8fa39b;border-radius:8px;background:#fff;font-weight:400}
+.btn{min-height:52px;border-radius:10px;border:1px solid var(--hijau);background:#fff;color:var(--hijau);font-weight:700;padding:12px 18px}
+.btn.utama{background:var(--hijau);color:#fff}
+.btn.besar{min-height:72px;font-size:19px;width:100%}
+.btn.kecil{min-height:42px;padding:8px 14px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:default}
+.polos{background:none;border:0;color:var(--hijau);font-weight:600;text-decoration:underline;padding:10px 4px;min-height:44px;justify-self:start}
+.pesan{border-radius:8px;padding:12px 14px;background:var(--alpa-m);color:#7d1d15;font-weight:600;font-size:15px}
+.pesan.info{background:var(--izin-m);color:#604000}
+#hasil{border:1px solid var(--garis);border-radius:10px;overflow:auto;max-height:320px;background:#fff}
+#hasil button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--garis);padding:12px 14px}
+#hasil button:hover{background:var(--muda)}#hasil b{display:block}
+.pin{letter-spacing:.35em;font-size:24px;font-weight:700;text-align:center}
+.kamera{position:relative;background:#101815;border-radius:12px;overflow:hidden;aspect-ratio:4/3;color:#fff}
+.kamera video,.kamera img{width:100%;height:100%;object-fit:cover;display:block}
+.kamera .isi{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px}
+.rana{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:#fff;border:5px solid #101815;box-shadow:0 0 0 3px #fff}
+.balik{position:absolute;bottom:26px;right:14px;background:#101815cc;color:#fff;border:1px solid #fff8;border-radius:8px;padding:8px 12px;font-size:14px;min-height:44px}
+.guru{padding:14px 0;border-top:1px solid var(--garis);display:grid;gap:8px}
+.guru:first-child{border-top:0;padding-top:0}
+fieldset.guru{border-width:1px 0 0;margin:0;min-width:0}legend{float:left;font-weight:600;padding:0}
+.pilih{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;clear:both}
+.pilih label{display:block;position:relative}
+.pilih input{position:absolute;opacity:0;inset:0;min-height:0}
+.pilih span{display:grid;place-items:center;min-height:46px;border:1px solid #8fa39b;border-radius:8px;font-size:15px;font-weight:600;background:#fff}
+.pilih input:focus-visible+span{outline:3px solid #e0a21b;outline-offset:2px}
+.pilih input:checked+span{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.pilih .I input:checked+span{background:var(--izin);border-color:var(--izin)}
+.pilih .S input:checked+span{background:var(--sakit);border-color:var(--sakit)}
+.pilih .A input:checked+span{background:var(--alpa);border-color:var(--alpa)}
+.baris{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.status{border-radius:12px;padding:18px 16px;background:var(--hijau);color:#fff;display:grid;gap:4px}
+.status.libur{background:var(--izin)}
+.status strong{font-size:21px;font-weight:800}
+.riwayat{list-style:none;margin:0;padding:0}
+.riwayat li{padding:10px 0;border-top:1px solid var(--garis);display:flex;justify-content:space-between;gap:12px}
+.riwayat li:first-child{border-top:0}
+.tab{display:flex;gap:8px;border-bottom:1px solid var(--garis)}
+.tab button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 6px;margin-right:12px;font-weight:700;color:var(--redup);min-height:46px}
+.tab button[aria-selected=true]{color:var(--hijau);border-color:var(--hijau)}
+.angka{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.angka button{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:12px;text-align:left}
+.angka button[aria-pressed=true]{border-color:var(--hijau);box-shadow:inset 0 0 0 1px var(--hijau);background:var(--muda)}
+.angka b{display:block;font-size:28px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.saring{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tpq{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 16px;border-top:1px solid var(--garis);align-items:start}
+.tpq:first-child{border-top:0}.tpq p{overflow-wrap:anywhere}
+.cap{font-size:13px;font-weight:700;border-radius:6px;padding:3px 9px;background:var(--muda);color:var(--hijau);white-space:nowrap}
+.cap.Libur{background:var(--izin-m);color:#6d4600}.cap.Belum{background:var(--alpa-m);color:#8c2219}
+.aksi{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.gulir{overflow:auto;background:#fff;border:1px solid var(--garis);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--garis)}
+th{font-weight:700;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+dialog{border:0;border-radius:12px;padding:12px;max-width:min(94vw,760px);width:100%}
+dialog::backdrop{background:#07392fcc}
+dialog img{width:100%;max-height:72vh;object-fit:contain;display:block;border-radius:8px;background:#101815}
+</style>
+</head>
+<body>
+<header><div><div><b id="judul">Absensi Guru Ngaji</b><small id="subjudul">TPQ binaan Nurul Hayat</small></div><button id="keluar" hidden>Keluar</button></div></header>
+<main id="app"><p class="redup">Memuat…</p></main>
+<dialog id="dlg"><div class="baris" style="margin-bottom:10px"><b id="dlgJudul"></b><button class="btn kecil" id="dlgTutup">Tutup</button></div><div id="dlgIsi"></div></dialog>
+<script src="config.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), app = $('#app');
+const e = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const simpan = { get(k){ try { return localStorage.getItem(k); } catch(_) { return null; } }, set(k,v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k,v); } catch(_){} } };
+let token = simpan.get('token'), beranda = null, stream = null, arah = 'environment', foto = null, lokasi = null, pantau = null;
+
+// Server data adalah aplikasi web Google Apps Script (Code.gs). Alamatnya diisi di config.js.
+async function api(fn, ...a) {
+  if (!window.URL_SERVER) throw new Error('Alamat server belum diisi di config.js.');
+  let h;
+  try {
+    // text/plain supaya browser tidak mengirim preflight, yang tidak dilayani Apps Script.
+    const r = await fetch(window.URL_SERVER, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn, a})});
+    h = await r.json();
+  } catch (_) { throw new Error('Tidak bisa terhubung ke server. Periksa internet, lalu coba lagi.'); }
+  if ('galat' in h) {
+    if (h.galat.startsWith('SESI:')) keluar(h.galat.slice(5).trim());
+    throw new Error(h.galat);
+  }
+  return h.hasil;
+}
+const hariPanjang = t => new Date(t + 'T12:00:00').toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const hariPendek = t => new Date(t + 'T12:00:00').toLocaleDateString('id-ID', {weekday:'short', day:'numeric', month:'short'});
+const galat = m => `<p class="pesan" role="alert">${e(m)}</p>`;
+
+function tampil(html, admin) {
+  matikan();
+  document.body.className = admin ? 'admin' : '';
+  $('#keluar').hidden = !token;
+  app.innerHTML = html;
+  scrollTo(0, 0);
+}
+function kepala(j, s) { $('#judul').textContent = j; $('#subjudul').textContent = s; }
+function matikan() {
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  if (pantau != null) { navigator.geolocation.clearWatch(pantau); pantau = null; }
+}
+function keluar(pesan) {
+  token = null; beranda = null; simpan.set('token', null);
+  layarMasuk(pesan);
+}
+$('#keluar').onclick = () => { if ($('#keluar').dataset.y) { delete $('#keluar').dataset.y; $('#keluar').textContent = 'Keluar'; keluar(); }
+  else { $('#keluar').dataset.y = 1; $('#keluar').textContent = 'Yakin keluar?'; setTimeout(() => { delete $('#keluar').dataset.y; $('#keluar').textContent = 'Keluar'; }, 3000); } };
+$('#dlgTutup').onclick = () => $('#dlg').close();
+
+/* ---------- MASUK ---------- */
+async function layarMasuk(pesan) {
+  kepala('Absensi Guru Ngaji', 'TPQ binaan Nurul Hayat');
+  tampil(`${pesan ? `<p class="pesan info">${e(pesan)}</p>` : ''}<h1>Pilih TPQ Anda</h1>
+  <label>Cari nama atau alamat TPQ<input id="cari" type="search" autocomplete="off" placeholder="Contoh: Al Ikhlash"></label>
+  <div id="hasil"><p class="redup" style="padding:14px">Memuat daftar TPQ…</p></div>
+  <button class="polos" id="admin">Masuk sebagai admin</button>`);
+  $('#admin').onclick = () => layarPin({kode:'ADMIN', nama:'Admin', alamat:'Masukkan sandi admin'});
+  let daftar;
+  try { daftar = await api('apiDaftarTpq'); } catch (x) { if ($('#hasil')) $('#hasil').innerHTML = galat(x.message); return; }
+  if (!$('#cari')) return;
+  const isi = () => {
+    const q = $('#cari').value.toLowerCase().trim();
+    const h = daftar.filter(t => (t.nama + ' ' + t.alamat + ' ' + t.wilayah).toLowerCase().includes(q));
+    $('#hasil').innerHTML = h.map(t => `<button data-k="${e(t.kode)}"><b>${e(t.nama)}</b><span class="redup">${e([t.alamat, t.wilayah].filter(Boolean).join(', '))}</span></button>`).join('')
+      || `<p class="redup" style="padding:14px">${daftar.length ? 'Tidak ada TPQ yang cocok. Coba kata lain.' : 'Belum ada data TPQ. Admin perlu mengimpor data guru dulu.'}</p>`;
+  };
+  $('#cari').oninput = isi; isi();
+  $('#hasil').onclick = ev => { const b = ev.target.closest('button'); if (b) layarPin(daftar.find(t => t.kode === b.dataset.k)); };
+}
+function layarPin(t) {
+  const adm = t.kode === 'ADMIN';
+  tampil(`<div><h1>${e(t.nama)}</h1><p class="redup">${e(t.alamat)}</p></div>
+  <form class="tumpuk" id="f"><label>${adm ? 'Sandi admin' : 'PIN TPQ (6 angka)'}<input id="pin" class="${adm ? '' : 'pin'}" ${adm ? 'type="password" autocomplete="current-password"' : 'inputmode="numeric" maxlength="6" autocomplete="off"'} required></label>
+  <div id="g"></div><button class="btn utama">Masuk</button></form><button class="polos" id="kembali">Ganti TPQ</button>`);
+  $('#pin').focus();
+  $('#kembali').onclick = () => layarMasuk();
+  $('#f').onsubmit = async ev => {
+    ev.preventDefault();
+    const b = $('#f button'); b.disabled = true; b.textContent = 'Memeriksa…';
+    try {
+      const h = await api('apiMasuk', t.kode, $('#pin').value);
+      token = h.token; simpan.set('token', token); mulai();
+    } catch (x) { $('#g').innerHTML = galat(x.message); b.disabled = false; b.textContent = 'Masuk'; $('#pin').select(); }
+  };
+}
+
+/* ---------- BERANDA TPQ ---------- */
+const teksHadir = a => a.status === 'Libur' ? 'Libur: ' + a.alasan : `${a.hadir} hadir` + (a.tidakHadir ? `. Tidak hadir: ${a.tidakHadir}` : '');
+async function layarBeranda() {
+  tampil('<p class="redup">Memuat…</p>');
+  try { beranda = await api('apiBeranda', token); } catch (x) { if (token) gagalMuat(x, layarBeranda); return; }
+  const b = beranda, a = b.hariIni;
+  kepala('TPQ ' + b.tpq.nama.replace(/^TPQ\s+/i, ''), b.tpq.alamat);
+  tampil(`<div><p class="redup">Hari ini</p><h1>${e(hariPanjang(b.tanggal))}</h1></div>
+  ${a ? `<div class="status ${a.status === 'Libur' ? 'libur' : ''}"><strong>${a.status === 'Libur' ? 'Tercatat libur' : 'Absen sudah terkirim'}</strong><span>${e(teksHadir(a))}</span><span>Pukul ${e(a.jam)}</span></div>
+    <div class="baris"><button class="btn" id="masuk">${a.status === 'Libur' ? 'Ubah menjadi masuk' : 'Perbaiki absen'}</button>${a.status === 'Libur' ? '' : '<button class="polos" id="libur">Ubah menjadi libur</button>'}</div>`
+  : `<div class="tumpuk"><button class="btn utama besar" id="masuk">Ambil foto dan absen</button><button class="btn besar" id="libur">Hari ini libur</button></div>`}
+  <section class="kartu"><h2>14 hari terakhir</h2>${b.riwayat.length ? `<ul class="riwayat">${b.riwayat.map(r => `<li><span><b>${e(hariPendek(r.tanggal))}</b><br><span class="redup">${e(teksHadir(r))}</span></span><span><span class="cap ${e(r.status)}">${e(r.status)}</span></span></li>`).join('')}</ul>` : '<p class="redup">Belum ada absen tercatat.</p>'}</section>`);
+  $('#masuk').onclick = layarAbsen;
+  if ($('#libur')) $('#libur').onclick = layarLibur;
+}
+function gagalMuat(x, ulang) { tampil(galat(x.message) + '<button class="btn" id="u">Coba lagi</button>'); $('#u').onclick = ulang; }
+
+/* ---------- ABSEN MASUK ---------- */
+function layarAbsen() {
+  const a = beranda.hariIni && beranda.hariIni.status === 'Masuk' ? beranda.hariIni : null;
+  foto = null; lokasi = null;
+  tampil(`<h1>${a ? 'Perbaiki absen' : 'Absen hari ini'}</h1>
+  <section class="tumpuk"><h2>1. Foto di area TPQ</h2>
+    <div class="kamera" id="kam"></div><div id="fotoAksi"></div><p class="redup" id="gps" role="status"></p></section>
+  <section class="kartu"><div class="baris" style="margin-bottom:14px"><h2>2. Kehadiran guru</h2><button class="btn kecil" id="semua">Semua hadir</button></div>
+    ${beranda.guru.map(g => `<fieldset class="guru"><legend>${e(g.nama)}</legend><div class="pilih">${[['H','Hadir'],['I','Izin'],['S','Sakit'],['A','Alpa']].map(([k, n]) =>
+      `<label class="${k}"><input type="radio" name="${e(g.id)}" value="${k}" ${a && a.detail[g.id] === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>`).join('') || '<p class="redup">Belum ada guru terdaftar di TPQ ini. Hubungi admin.</p>'}</section>
+  <label>Catatan (boleh kosong)<textarea id="catatan" rows="2" maxlength="300">${a ? e(a.catatan) : ''}</textarea></label>
+  <div id="g"></div><button class="btn utama besar" id="kirim">Kirim absen</button><button class="polos" id="batal">Batal</button>`);
+  $('#semua').onclick = () => document.querySelectorAll('.pilih input[value=H]').forEach(i => i.checked = true);
+  $('#batal').onclick = layarBeranda;
+  $('#kirim').onclick = () => kirimMasuk(!!a);
+  if (a) {
+    $('#kam').hidden = true;
+    $('#fotoAksi').innerHTML = '<p class="redup">Foto yang sudah terkirim tetap dipakai.</p><button class="btn kecil" id="ulang" style="margin-top:8px">Ambil foto baru</button>';
+    $('#ulang').onclick = () => { $('#kam').hidden = false; $('#fotoAksi').innerHTML = ''; bukaKamera(); cariLokasi(); };
+  } else { bukaKamera(); cariLokasi(); }
+}
+async function bukaKamera() {
+  foto = null;
+  const k = $('#kam');
+  $('#fotoAksi').innerHTML = '';
+  k.innerHTML = '<div class="isi">Membuka kamera…<br>Pilih "Izinkan" jika diminta.</div>';
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  try {
+    if (!navigator.mediaDevices) throw new Error('x');
+    const s = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:arah, width:{ideal:1280}, height:{ideal:960}}});
+    if (!k.isConnected) { s.getTracks().forEach(t => t.stop()); return; }
+    stream = s;
+    k.innerHTML = '<video autoplay playsinline muted></video><button class="rana" aria-label="Ambil foto"></button><button class="balik">Balik kamera</button>';
+    const v = k.querySelector('video'); v.srcObject = s;
+    k.querySelector('.rana').onclick = () => jepret(v);
+    k.querySelector('.balik').onclick = () => { arah = arah === 'user' ? 'environment' : 'user'; bukaKamera(); };
+  } catch (x) {
+    if (!k.isConnected) return;
+    k.innerHTML = `<div class="isi"><b>Kamera belum bisa dibuka</b><span>${x.name === 'NotAllowedError' ? 'Izinkan kamera untuk halaman ini di pengaturan browser, lalu coba lagi.' : 'Buka halaman ini di Chrome atau Safari, dan tutup aplikasi lain yang memakai kamera.'}</span><button class="btn kecil">Coba lagi</button></div>`;
+    k.querySelector('button').onclick = bukaKamera;
+  }
+}
+function jepret(v) {
+  if (!v.videoWidth) return;
+  const f = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth * f); c.height = Math.round(v.videoHeight * f);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', .72);
+  foto = url.split(',')[1];
+  stream.getTracks().forEach(t => t.stop()); stream = null;
+  $('#kam').innerHTML = `<img alt="Hasil foto" src="${url}">`;
+  $('#g').innerHTML = '';
+  $('#fotoAksi').innerHTML = '<button class="btn kecil">Ulangi foto</button>';
+  $('#fotoAksi button').onclick = bukaKamera;
+}
+function cariLokasi() {
+  if (pantau != null) navigator.geolocation.clearWatch(pantau);
+  const p = $('#gps'); lokasi = null;
+  const gagal = m => { if (!lokasi && p.isConnected) { p.innerHTML = e(m) + ' <button class="polos">Coba lagi</button>'; p.querySelector('button').onclick = cariLokasi; } };
+  if (!navigator.geolocation) return gagal('HP ini tidak mendukung lokasi.');
+  p.textContent = 'Mencari lokasi…';
+  pantau = navigator.geolocation.watchPosition(x => {
+    if (!lokasi || x.coords.accuracy <= lokasi.akurasi) lokasi = {lat:x.coords.latitude, lng:x.coords.longitude, akurasi:x.coords.accuracy};
+    p.textContent = `Lokasi tercatat, ketelitian sekitar ${Math.round(lokasi.akurasi)} meter.`;
+  }, x => gagal(x.code === 1 ? 'Lokasi belum diizinkan. Absen tetap bisa dikirim, tetapi ditandai tanpa lokasi.' : 'Lokasi belum ditemukan. Nyalakan GPS.'),
+  {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+}
+async function kirimMasuk(ubah) {
+  const guru = {}; let kurang = null;
+  beranda.guru.forEach(g => { const i = [...document.getElementsByName(g.id)].find(x => x.checked); if (i) guru[g.id] = i.value; else kurang = kurang || g; });
+  const g = $('#g');
+  if (!foto && (!ubah || !$('#kam').hidden)) { g.innerHTML = galat('Foto belum diambil.'); return; }
+  if (!beranda.guru.length) { g.innerHTML = galat('Belum ada guru terdaftar di TPQ ini. Hubungi admin.'); return; }
+  if (kurang) { g.innerHTML = galat(`Kehadiran ${kurang.nama} belum dipilih.`); return; }
+  await kirim({status:'Masuk', foto, lokasi, guru, catatan:$('#catatan').value}, 'Kirim absen');
+}
+async function kirim(p, label) {
+  const b = $('#kirim'); b.disabled = true; b.textContent = 'Mengirim…'; $('#g').innerHTML = '';
+  try { await api('apiKirim', token, p); foto = null; layarBeranda(); }
+  catch (x) { if ($('#g') && b.isConnected) { $('#g').innerHTML = galat(x.message); b.disabled = false; b.textContent = label; } }
+}
+
+/* ---------- LIBUR ---------- */
+function layarLibur() {
+  tampil(`<div><h1>Hari ini libur</h1><p class="redup">${e(hariPanjang(beranda.tanggal))}</p></div>
+  <label>Alasan libur<select id="alasan"><option value="">Pilih alasan</option><option>Libur mingguan</option><option>Libur nasional atau hari besar</option><option>Libur semester</option><option>Kegiatan TPQ atau munaqasyah</option><option>Hujan atau banjir</option><option value="lain">Alasan lain</option></select></label>
+  <label id="lainW" hidden>Tulis alasannya<input id="lain" maxlength="150"></label>
+  <div id="g"></div><button class="btn utama besar" id="kirim">Simpan libur</button><button class="polos" id="batal">Batal</button>`);
+  $('#alasan').onchange = () => $('#lainW').hidden = $('#alasan').value !== 'lain';
+  $('#batal').onclick = layarBeranda;
+  $('#kirim').onclick = () => {
+    const al = $('#alasan').value === 'lain' ? $('#lain').value.trim() : $('#alasan').value;
+    if (!al) { $('#g').innerHTML = galat('Alasan libur belum diisi.'); return; }
+    kirim({status:'Libur', alasan:al}, 'Simpan libur');
+  };
+}
+
+/* ---------- ADMIN ---------- */
+let adm = null, saring = '';
+function rangkaAdmin(tab) {
+  kepala('Admin Absensi', 'TPQ binaan Nurul Hayat');
+  tampil(`<div class="tab" role="tablist"><button role="tab" aria-selected="${tab === 'h'}" id="tH">Harian</button><button role="tab" aria-selected="${tab === 'r'}" id="tR">Rekap bulanan</button></div><div id="isi" class="tumpuk"><p class="redup">Memuat…</p></div>`, true);
+  $('#tH').onclick = () => layarAdmin(); $('#tR').onclick = () => layarRekap();
+}
+async function layarAdmin(tgl) {
+  rangkaAdmin('h');
+  try { adm = await api('apiAdminHari', token, tgl || ''); } catch (x) { if (token) gagalMuat(x, () => layarAdmin(tgl)); return; }
+  if (!$('#tH') || $('#tH').ariaSelected === 'false') return;
+  const st = t => t.absen ? t.absen.status : 'Belum', n = s => adm.tpq.filter(t => st(t) === s).length;
+  const wil = [...new Set(adm.tpq.map(t => t.wilayah).filter(Boolean))].sort();
+  $('#isi').innerHTML = `<h1>${e(hariPanjang(adm.tanggal))}</h1>
+  <div class="angka">${[['Masuk','Masuk'],['Libur','Libur'],['Belum','Belum absen']].map(([k, l]) => `<button data-s="${k}" aria-pressed="${saring === k}"><b>${n(k)}</b><span class="redup">${l}</span></button>`).join('')}</div>
+  <div class="saring"><label>Tanggal<input type="date" id="tgl" value="${adm.tanggal}" max="${adm.hariIni}"></label><label>Wilayah<select id="wil"><option value="">Semua wilayah</option>${wil.map(w => `<option>${e(w)}</option>`).join('')}</select></label><label>Cari TPQ<input type="search" id="q"></label></div>
+  <div class="baris"><span class="redup" id="jml"></span><button class="btn kecil" id="salin">Salin daftar yang belum absen</button></div><textarea id="salinan" rows="6" readonly hidden aria-label="Daftar yang belum absen"></textarea><div class="kartu" style="padding:0" id="daftar"></div>`;
+  const isi = () => {
+    const q = $('#q').value.toLowerCase(), w = $('#wil').value;
+    const h = adm.tpq.filter(t => (!saring || st(t) === saring) && (!w || t.wilayah === w) && (t.nama + ' ' + t.alamat).toLowerCase().includes(q));
+    $('#jml').textContent = `${h.length} dari ${adm.tpq.length} TPQ`;
+    $('#daftar').innerHTML = h.map(t => { const a = t.absen; return `<div class="tpq"><div><b>${e(t.nama)}</b><p class="redup">${e(t.alamat)}</p></div><span class="cap ${st(t)}">${st(t) === 'Belum' ? 'Belum absen' : st(t)}</span>
+      ${a ? `<div class="aksi" style="display:block"><p>${e(teksHadir(a))}</p>${a.catatan ? `<p>Catatan: ${e(a.catatan)}</p>` : ''}</div><div class="aksi"><span class="redup">${e(a.jam)}</span>${a.adaFoto ? `<button class="btn kecil" data-foto="${e(a.id)}">Lihat foto</button>` : ''}${a.peta ? `<a class="btn kecil" style="text-decoration:none" target="_blank" rel="noopener" href="${e(a.peta)}">Peta (±${a.akurasi} m)</a>` : a.status === 'Masuk' ? '<span class="cap Libur">Tanpa lokasi</span>' : ''}</div>` : ''}</div>`; }).join('') || '<p class="redup" style="padding:16px">Tidak ada TPQ untuk pilihan ini.</p>';
+  };
+  isi();
+  $('#q').oninput = isi; $('#wil').onchange = isi;
+  $('#tgl').onchange = () => { if ($('#tgl').value) layarAdmin($('#tgl').value); };
+  $('.angka').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; saring = saring === b.dataset.s ? '' : b.dataset.s; document.querySelectorAll('.angka button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === saring)); isi(); };
+  $('#salin').onclick = async () => {
+    const w = $('#wil').value, d = adm.tpq.filter(t => !t.absen && (!w || t.wilayah === w));
+    const teks = d.length ? `Assalamu'alaikum. TPQ yang belum absen ${hariPanjang(adm.tanggal)}:\n` + d.map((t, i) => `${i + 1}. ${t.nama} (${t.alamat})`).join('\n') : 'Semua TPQ sudah absen.';
+    try { await navigator.clipboard.writeText(teks); $('#salin').textContent = 'Tersalin'; setTimeout(() => { if ($('#salin')) $('#salin').textContent = 'Salin daftar yang belum absen'; }, 2000); }
+    catch (_) { const s = $('#salinan'); s.hidden = false; s.value = teks; s.focus(); s.select(); }
+  };
+  $('#daftar').onclick = async ev => {
+    const b = ev.target.closest('[data-foto]'); if (!b) return;
+    const t = adm.tpq.find(x => x.absen && x.absen.id === b.dataset.foto);
+    $('#dlgJudul').textContent = `${t.nama}, ${t.absen.jam}`; $('#dlgIsi').innerHTML = '<p class="redup">Memuat foto…</p>'; $('#dlg').showModal();
+    try { const f = await api('apiAdminFoto', token, b.dataset.foto); $('#dlgIsi').innerHTML = `<img alt="Foto absen ${e(t.nama)}" src="data:image/jpeg;base64,${f}">`; }
+    catch (x) { $('#dlgIsi').innerHTML = galat(x.message); }
+  };
+}
+async function layarRekap(bln) {
+  const kini = new Date();
+  bln = bln || `${kini.getFullYear()}-${String(kini.getMonth() + 1).padStart(2, '0')}`;
+  rangkaAdmin('r');
+  let r;
+  try { r = await api('apiAdminRekap', token, bln, false); } catch (x) { if (token) gagalMuat(x, () => layarRekap(bln)); return; }
+  if (!$('#tR') || $('#tR').ariaSelected === 'false') return;
+  $('#isi').innerHTML = `<div class="saring"><label>Bulan<input type="month" id="bln" value="${bln}"></label><label>Cari guru atau TPQ<input type="search" id="q"></label></div>
+  <div class="baris"><span class="redup" id="info" role="status"></span><button class="btn kecil" id="simpan">Simpan ke spreadsheet</button></div>
+  <div class="gulir"><table><thead><tr><th>Guru</th><th>TPQ</th><th class="n">Hadir</th><th class="n">Izin</th><th class="n">Sakit</th><th class="n">Alpa</th><th class="n">TPQ masuk</th><th class="n">TPQ libur</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+  const isi = () => { const q = $('#q').value.toLowerCase(), h = r.baris.filter(b => (b.nama + ' ' + b.tpq).toLowerCase().includes(q));
+    $('#info').textContent = `${h.length} guru`;
+    $('#tb').innerHTML = h.map(b => `<tr><td>${e(b.nama)}</td><td>${e(b.tpq)}</td>${[b.H, b.I, b.S, b.A, b.masuk, b.libur].map(x => `<td class="n">${x}</td>`).join('')}</tr>`).join(''); };
+  isi(); $('#q').oninput = isi;
+  $('#bln').onchange = () => { if ($('#bln').value) layarRekap($('#bln').value); };
+  $('#simpan').onclick = async () => { const b = $('#simpan'); b.disabled = true; b.textContent = 'Menyimpan…';
+    try { const h = await api('apiAdminRekap', token, bln, true); $('#info').textContent = `Tersimpan di sheet "${h.lembar}".`; } catch (x) { if ($('#info')) $('#info').textContent = x.message; }
+    b.disabled = false; b.textContent = 'Simpan ke spreadsheet'; };
+}
+
+function mulai() { if (!token) layarMasuk(); else if (token.startsWith('ADMIN.')) layarAdmin(); else layarBeranda(); }
+mulai();
+</script>
+</body>
+</html>
