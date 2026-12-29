@@ -39,7 +39,7 @@ input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px so
 #hasil{border:1px solid var(--garis);border-radius:10px;overflow:auto;max-height:320px;background:#fff}
 #hasil button{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--garis);padding:12px 14px}
 #hasil button:hover{background:var(--muda)}#hasil b{display:block}
-.pin{letter-spacing:.35em;font-size:24px;font-weight:700;text-align:center}
+.pin{letter-spacing:.15em;font-size:22px;font-weight:700;text-align:center}
 .kamera{position:relative;background:#101815;border-radius:12px;overflow:hidden;aspect-ratio:4/3;color:#fff}
 .kamera video,.kamera img{width:100%;height:100%;object-fit:cover;display:block}
 .kamera .isi{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:20px}
@@ -161,7 +161,7 @@ async function layarMasuk(pesan) {
 function layarPin(t) {
   const adm = t.kode === 'ADMIN';
   tampil(`<div><h1>${e(t.nama)}</h1><p class="redup">${e(t.alamat)}</p></div>
-  <form class="tumpuk" id="f"><label>${adm ? 'Sandi admin' : 'PIN TPQ (6 angka)'}<input id="pin" class="${adm ? '' : 'pin'}" ${adm ? 'type="password" autocomplete="current-password"' : 'inputmode="numeric" maxlength="6" autocomplete="off"'} required></label>
+  <form class="tumpuk" id="f"><label>${adm ? 'Sandi admin' : 'PIN TPQ'}<input id="pin" class="${adm ? '' : 'pin'}" ${adm ? 'type="password" autocomplete="current-password"' : 'maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"'} required></label>
   <div id="g"></div><button class="btn utama">Masuk</button></form><button class="polos" id="kembali">Ganti TPQ</button>`);
   $('#pin').focus();
   $('#kembali').onclick = () => layarMasuk();
@@ -186,9 +186,31 @@ async function layarBeranda() {
   ${a ? `<div class="status ${a.status === 'Libur' ? 'libur' : ''}"><strong>${a.status === 'Libur' ? 'Tercatat libur' : 'Absen sudah terkirim'}</strong><span>${e(teksHadir(a))}</span><span>Pukul ${e(a.jam)}</span></div>
     <div class="baris"><button class="btn" id="masuk">${a.status === 'Libur' ? 'Ubah menjadi masuk' : 'Perbaiki absen'}</button>${a.status === 'Libur' ? '' : '<button class="polos" id="libur">Ubah menjadi libur</button>'}</div>`
   : `<div class="tumpuk"><button class="btn utama besar" id="masuk">Ambil foto dan absen</button><button class="btn besar" id="libur">Hari ini libur</button></div>`}
-  <section class="kartu"><h2>14 hari terakhir</h2>${b.riwayat.length ? `<ul class="riwayat">${b.riwayat.map(r => `<li><span><b>${e(hariPendek(r.tanggal))}</b><br><span class="redup">${e(teksHadir(r))}</span></span><span><span class="cap ${e(r.status)}">${e(r.status)}</span></span></li>`).join('')}</ul>` : '<p class="redup">Belum ada absen tercatat.</p>'}</section>`);
+  <section class="kartu"><h2>14 hari terakhir</h2>${b.riwayat.length ? `<ul class="riwayat">${b.riwayat.map(r => `<li><span><b>${e(hariPendek(r.tanggal))}</b><br><span class="redup">${e(teksHadir(r))}</span></span><span><span class="cap ${e(r.status)}">${e(r.status)}</span></span></li>`).join('')}</ul>` : '<p class="redup">Belum ada absen tercatat.</p>'}</section>
+  <button class="polos" id="gantiPin">Ganti PIN</button>`);
+  $('#gantiPin').onclick = layarGantiPin;
   $('#masuk').onclick = layarAbsen;
   if ($('#libur')) $('#libur').onclick = layarLibur;
+}
+function layarGantiPin() {
+  const isian = (id, l) => `<label>${l}<input id="${id}" class="pin" maxlength="20" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>`;
+  tampil(`<div><h1>Ganti PIN</h1><p class="redup">PIN baru berisi 6 sampai 20 huruf atau angka, tanpa spasi. Beri tahu guru lain di TPQ ini, karena HP mereka harus masuk lagi.</p></div>
+  <form class="tumpuk" id="f">${isian('pinLama', 'PIN sekarang')}${isian('pinBaru', 'PIN baru')}${isian('pinUlang', 'Ulangi PIN baru')}
+  <div id="g"></div><button class="btn utama">Simpan PIN</button></form><button class="polos" id="batal">Batal</button>`);
+  $('#batal').onclick = layarBeranda;
+  $('#f').onsubmit = async ev => {
+    ev.preventDefault();
+    const baru = $('#pinBaru').value.trim(), b = $('#f button');
+    if (!/^[A-Za-z0-9]{6,20}$/.test(baru)) { $('#g').innerHTML = galat('PIN baru harus 6 sampai 20 huruf atau angka, tanpa spasi.'); return; }
+    if (baru !== $('#pinUlang').value.trim()) { $('#g').innerHTML = galat('PIN baru dan ulangannya belum sama.'); return; }
+    b.disabled = true; b.textContent = 'Menyimpan…'; $('#g').innerHTML = '';
+    try {
+      const h = await api('apiGantiPin', token, $('#pinLama').value, baru);
+      token = h.token; simpan.set('token', token);
+      tampil('<div class="status"><strong>PIN sudah diganti</strong><span>Pakai PIN baru saat masuk berikutnya. Jika lupa, hubungi admin.</span></div><button class="btn utama" id="ok">Kembali ke beranda</button>');
+      $('#ok').onclick = layarBeranda;
+    } catch (x) { if ($('#g') && b.isConnected) { $('#g').innerHTML = galat(x.message); b.disabled = false; b.textContent = 'Simpan PIN'; } }
+  };
 }
 function gagalMuat(x, ulang) { tampil(galat(x.message) + '<button class="btn" id="u">Coba lagi</button>'); $('#u').onclick = ulang; }
 
@@ -198,7 +220,7 @@ function layarAbsen() {
   foto = null; lokasi = null;
   tampil(`<h1>${a ? 'Perbaiki absen' : 'Absen hari ini'}</h1>
   <section class="tumpuk"><h2>1. Foto di area TPQ</h2>
-    <div class="kamera" id="kam"></div><div id="fotoAksi"></div><p class="redup" id="gps" role="status"></p></section>
+    <div class="kamera" id="kam"></div><div id="fotoAksi"></div><div><button class="btn kecil" id="galeri">Unggah foto dari galeri</button><input type="file" id="berkas" accept="image/*" hidden></div><p class="redup" id="gps" role="status"></p></section>
   <section class="kartu"><div class="baris" style="margin-bottom:14px"><h2>2. Kehadiran guru</h2><button class="btn kecil" id="semua">Semua hadir</button></div>
     ${beranda.guru.map(g => `<fieldset class="guru"><legend>${e(g.nama)}</legend><div class="pilih">${[['H','Hadir'],['I','Izin'],['S','Sakit'],['A','Alpa']].map(([k, n]) =>
       `<label class="${k}"><input type="radio" name="${e(g.id)}" value="${k}" ${a && a.detail[g.id] === k ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>`).join('') || '<p class="redup">Belum ada guru terdaftar di TPQ ini. Hubungi admin.</p>'}</section>
@@ -206,6 +228,8 @@ function layarAbsen() {
   <div id="g"></div><button class="btn utama besar" id="kirim">Kirim absen</button><button class="polos" id="batal">Batal</button>`);
   $('#semua').onclick = () => document.querySelectorAll('.pilih input[value=H]').forEach(i => i.checked = true);
   $('#batal').onclick = layarBeranda;
+  $('#galeri').onclick = () => $('#berkas').click();
+  $('#berkas').onchange = dariGaleri;
   $('#kirim').onclick = () => kirimMasuk(!!a);
   if (a) {
     $('#kam').hidden = true;
@@ -213,7 +237,9 @@ function layarAbsen() {
     $('#ulang').onclick = () => { $('#kam').hidden = false; $('#fotoAksi').innerHTML = ''; bukaKamera(); cariLokasi(); };
   } else { bukaKamera(); cariLokasi(); }
 }
+let giliran = 0; // naik setiap kamera dibuka atau foto dipilih, supaya kamera yang terlambat siap tidak menimpa foto
 async function bukaKamera() {
+  const g = ++giliran;
   foto = null;
   const k = $('#kam');
   $('#fotoAksi').innerHTML = '';
@@ -222,29 +248,47 @@ async function bukaKamera() {
   try {
     if (!navigator.mediaDevices) throw new Error('x');
     const s = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:arah, width:{ideal:1280}, height:{ideal:960}}});
-    if (!k.isConnected) { s.getTracks().forEach(t => t.stop()); return; }
+    if (!k.isConnected || g !== giliran) { s.getTracks().forEach(t => t.stop()); return; }
     stream = s;
     k.innerHTML = '<video autoplay playsinline muted></video><button class="rana" aria-label="Ambil foto"></button><button class="balik">Balik kamera</button>';
     const v = k.querySelector('video'); v.srcObject = s;
     k.querySelector('.rana').onclick = () => jepret(v);
     k.querySelector('.balik').onclick = () => { arah = arah === 'user' ? 'environment' : 'user'; bukaKamera(); };
   } catch (x) {
-    if (!k.isConnected) return;
+    if (!k.isConnected || g !== giliran) return;
     k.innerHTML = `<div class="isi"><b>Kamera belum bisa dibuka</b><span>${x.name === 'NotAllowedError' ? 'Izinkan kamera untuk halaman ini di pengaturan browser, lalu coba lagi.' : 'Buka halaman ini di Chrome atau Safari, dan tutup aplikasi lain yang memakai kamera.'}</span><button class="btn kecil">Coba lagi</button></div>`;
     k.querySelector('button').onclick = bukaKamera;
   }
 }
-function jepret(v) {
-  if (!v.videoWidth) return;
-  const f = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-  c.width = Math.round(v.videoWidth * f); c.height = Math.round(v.videoHeight * f);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+function jepret(v) { if (v.videoWidth) pakaiFoto(v, v.videoWidth, v.videoHeight, 'Ulangi foto'); }
+async function dariGaleri() {
+  const b = $('#berkas'), f = b.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f), i = new Image();
+  try {
+    i.src = url; await i.decode();
+    if (!b.isConnected) return;
+    const baruDibuka = $('#kam').hidden; // sedang memperbaiki absen: foto baru butuh lokasi baru
+    $('#kam').hidden = false;
+    pakaiFoto(i, i.naturalWidth, i.naturalHeight, 'Ambil dengan kamera');
+    if (baruDibuka) cariLokasi();
+  } catch (_) { if (b.isConnected) $('#g').innerHTML = galat('File ini tidak bisa dibaca sebagai foto. Pilih foto lain (JPG atau PNG).'); }
+  finally { URL.revokeObjectURL(url); b.value = ''; }
+}
+/** Mengecilkan foto dari kamera atau galeri, lalu menampilkannya. */
+function pakaiFoto(sumber, lebar, tinggi, teksUlang) {
+  const f = Math.min(1, 1280 / Math.max(lebar, tinggi)), c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(lebar * f)); c.height = Math.max(1, Math.round(tinggi * f));
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); // PNG transparan tidak menjadi hitam
+  x.drawImage(sumber, 0, 0, c.width, c.height);
   const url = c.toDataURL('image/jpeg', .72);
   foto = url.split(',')[1];
-  stream.getTracks().forEach(t => t.stop()); stream = null;
+  giliran++;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   $('#kam').innerHTML = `<img alt="Hasil foto" src="${url}">`;
   $('#g').innerHTML = '';
-  $('#fotoAksi').innerHTML = '<button class="btn kecil">Ulangi foto</button>';
+  $('#fotoAksi').innerHTML = `<button class="btn kecil">${teksUlang}</button>`;
   $('#fotoAksi button').onclick = bukaKamera;
 }
 function cariLokasi() {
