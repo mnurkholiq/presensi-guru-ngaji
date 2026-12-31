@@ -1,0 +1,30 @@
+name: Salin ke nhmalang
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: salin-ke-nhmalang
+
+jobs:
+  salin:
+    # Hanya jalan di repo asal, tidak di salinannya.
+    if: github.repository == 'mnurkholiq/presensi-guru-ngaji'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Kirim branch main ke repo nhmalang
+        env:
+          TOKEN: ${{ secrets.TOKEN_NHMALANG }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::error::Secret TOKEN_NHMALANG belum diisi"; exit 1; fi
+          git push "https://x-access-token:${TOKEN}@github.com/nhmalang/presensi-guru-ngaji.git" HEAD:refs/heads/main
